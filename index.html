@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Hospital Patient Management System - DSA Implementation with Queue and Priority Queue">
+    <title>Hospital Patient Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="16" y="8" width="8" height="24" fill="white" rx="2" />
+                            <rect x="8" y="16" width="24" height="8" fill="white" rx="2" />
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Hospital Patient Management</h1>
+                        <p>DSA-Based Queue System</p>
+                    </div>
+                </div>
+                <div class="header-stats" id="headerStats">
+                    <div class="stat-item">
+                        <span class="stat-value" id="totalWaiting">0</span>
+                        <span class="stat-label">Total Waiting</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value emergency-color" id="emergencyCount">0</span>
+                        <span class="stat-label">Emergency</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value normal-color" id="normalCount">0</span>
+                        <span class="stat-label">Normal</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Alert Messages -->
+            <div id="alertContainer" class="alert-container"></div>
+
+            <!-- Registration Form -->
+            <section class="card registration-card">
+                <div class="card-header">
+                    <h2>Patient Registration</h2>
+                    <p>Add new patients to the queue system</p>
+                </div>
+                <form id="patientForm" class="patient-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="patientName">Patient Name *</label>
+                            <input type="text" id="patientName" name="name" placeholder="Enter patient name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="patientAge">Age *</label>
+                            <input type="number" id="patientAge" name="age" placeholder="Age" min="1" max="150"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="patientType">Patient Type *</label>
+                            <select id="patientType" name="patient_type" required>
+                                <option value="">Select Type</option>
+                                <option value="normal">Normal</option>
+                                <option value="emergency">Emergency</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="severityGroup" style="display: none;">
+                            <label for="severity">Severity Level (1-10) *</label>
+                            <input type="number" id="severity" name="severity" placeholder="1 (Low) - 10 (Critical)"
+                                min="1" max="10">
+                            <small class="form-hint">Higher number = Higher priority</small>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="addPatientBtn">
+                            <span class="btn-icon">+</span>
+                            Add Patient
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="serveNextBtn">
+                            <span class="btn-icon">→</span>
+                            Serve Next Patient
+                        </button>
+                        <button type="button" class="btn btn-outline" id="viewListBtn">
+                            <span class="btn-icon">📋</span>
+                            View Waiting List
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Waiting Lists -->
+            <div class="lists-container">
+                <!-- Emergency Queue -->
+                <section class="card queue-card emergency-queue">
+                    <div class="card-header">
+                        <div class="header-with-badge">
+                            <h2>Emergency Queue</h2>
+                            <span class="badge badge-emergency" id="emergencyBadge">0</span>
+                        </div>
+                        <p>Priority Queue (Severity-based)</p>
+                    </div>
+                    <div class="queue-info">
+                        <div class="info-item">
+                            <span class="info-label">Data Structure:</span>
+                            <span class="info-value">Priority Queue (heapq)</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Time Complexity:</span>
+                            <span class="info-value">O(log n) insert/remove</span>
+                        </div>
+                    </div>
+                    <div id="emergencyList" class="patient-list">
+                        <div class="empty-state">
+                            <div class="empty-icon">🏥</div>
+                            <p>No emergency patients waiting</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Normal Queue -->
+                <section class="card queue-card normal-queue">
+                    <div class="card-header">
+                        <div class="header-with-badge">
+                            <h2>Normal Queue</h2>
+                            <span class="badge badge-normal" id="normalBadge">0</span>
+                        </div>
+                        <p>FIFO Queue (First In First Out)</p>
+                    </div>
+                    <div class="queue-info">
+                        <div class="info-item">
+                            <span class="info-label">Data Structure:</span>
+                            <span class="info-value">Queue (deque)</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Time Complexity:</span>
+                            <span class="info-value">O(1) enqueue/dequeue</span>
+                        </div>
+                    </div>
+                    <div id="normalList" class="patient-list">
+                        <div class="empty-state">
+                            <div class="empty-icon">👥</div>
+                            <p>No normal patients waiting</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- DSA Information -->
+            <section class="card info-card">
+                <div class="card-header">
+                    <h2>Data Structures & Algorithms</h2>
+                    <p>Understanding the implementation</p>
+                </div>
+                <div class="dsa-info">
+                    <div class="dsa-item">
+                        <h3>🔄 Queue (Normal Patients)</h3>
+                        <p><strong>Implementation:</strong> Python <code>collections.deque</code></p>
+                        <p><strong>Behavior:</strong> First In First Out (FIFO)</p>
+                        <p><strong>Time Complexity:</strong></p>
+                        <ul>
+                            <li>Enqueue (Add): O(1)</li>
+                            <li>Dequeue (Serve): O(1)</li>
+                            <li>View: O(n)</li>
+                        </ul>
+                    </div>
+                    <div class="dsa-item">
+                        <h3>⚡ Priority Queue (Emergency Patients)</h3>
+                        <p><strong>Implementation:</strong> Python <code>heapq</code> (Min-Heap)</p>
+                        <p><strong>Behavior:</strong> Highest severity served first</p>
+                        <p><strong>Time Complexity:</strong></p>
+                        <ul>
+                            <li>Insert: O(log n)</li>
+                            <li>Extract Max: O(log n)</li>
+                            <li>View: O(n)</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Hospital Patient Management System | DSA Course Project</p>
+            <p>Demonstrating Queue & Priority Queue Data Structures</p>
+        </div>
+    </footer>
+
+    <!-- Waiting List Modal -->
+    <div id="waitingListModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>All Waiting Patients</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="patients-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Type</th>
+                                <th>Severity</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="waitingListTableBody">
+                            <!-- Table rows will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
